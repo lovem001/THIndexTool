@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TH指数计算工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            padding: 20px;
+            background-color: #f5f5f5;
+            min-width: 1000px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .index-group {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .index-box {
+            padding: 15px 25px;
+            border-radius: 8px;
+            min-width: 180px;
+            text-align: center;
+        }
+        .index-label {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .index-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+        .color-tips {
+            font-size: 14px;
+            color: #666;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            margin: 0 5px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0069d9;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 5.6px 8.4px;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        /* 1. 表格行高亮样式 */
+        tr:hover {
+            background-color: #f0f7ff;
+            transition: background-color 0.2s ease;
+        }
+        .input-control {
+            width: 100%;
+            padding: 2.8px 5.6px;
+            border: 1px solid #ced4da;
+            border-radius: 2px;
+            text-align: center;
+            font-size: 12px;
+            color: #333;
+        }
+        .input-control:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .input-control[disabled] {
+            background-color: #f8f9fa;
+            cursor: not-allowed;
+            color: #666;
+        }
+        .score-cell {
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .total-score-cell {
+            font-weight: bold;
+            color: #fd7e14;
+        }
+        .remark-btn-group {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+        .remark-btn {
+            padding: 4px 8px;
+            font-size: 10px;
+        }
+        /* 同步复选框样式 */
+        .sync-checkbox-container {
+            margin-top: 5px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .sync-checkbox {
+            width: 12px;
+            height: 12px;
+            cursor: pointer;
+        }
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .modal-close {
+            cursor: pointer;
+            font-size: 20px;
+            color: #6c757d;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        /* 备注详情弹窗样式 */
+        #remarkDetailModal .modal-content {
+            width: 500px;
+        }
+        .remark-detail {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .remark-item {
+            padding: 10px;
+            border-bottom: 1px solid #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .remark-item:hover {
+            background-color: #f8f9fa;
+        }
+        .remark-info {
+            flex: 1;
+        }
+        .remark-date {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+        .remark-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .remark-delete-btn {
+            padding: 2px 6px;
+            font-size: 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .remark-delete-btn:hover {
+            background: #c82333;
+        }
+        /* 备注编辑按钮样式 */
+        .remark-edit-btn {
+            padding: 2px 6px;
+            font-size: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        .remark-edit-btn:hover {
+            background: #0069d9;
+        }
+        .no-remark {
+            text-align: center;
+            color: #6c757d;
+            padding: 20px 0;
+        }
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            border-radius: 4px;
+            display: none;
+            z-index: 1002;
+        }
+        /* 配置面板 */
+        .config-panel {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .config-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .config-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: move;
+            background: white;
+            border: 1px solid #eee;
+        }
+        .config-row:hover {
+            background: #f0f7ff;
+            border-color: #007bff;
+        }
+        .config-row.dragging {
+            opacity: 0.5;
+            background: #e6f7ff;
+            border-color: #1890ff;
+        }
+        .drag-handle {
+            cursor: move;
+            color: #6c757d;
+            margin-right: 5px;
+            user-select: none;
+        }
+        /* 5. 配置面板输入框字体样式统一 */
+        .config-input {
+            flex: 1;
+            padding: 2.8px 5.6px;
+            border: 1px solid #ced4da;
+            border-radius: 2px;
+            min-width: 120px;
+            font-size: 12px;
+            color: #333;
+            text-align: center;
+        }
+        .config-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        /* 细项占比总和样式 */
+        .small-ratio-total {
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-align: right;
+        }
+        .ratio-total-normal {
+            color: #28a745;
+            background-color: #f0fff4;
+        }
+        .ratio-total-error {
+            color: #dc3545;
+            background-color: #fff5f5;
+        }
+        /* 数值单元格背景色样式 */
+        .score-bg-color {
+            color: #333;
+        }
+        /* 占比数值样式 */
+        .ratio-value {
+            font-weight: 600;
+            color: #333;
+        }
+        /* 备注数量标记样式 */
+        .remark-count {
+            font-size: 9px;
+            color: #fff;
+            background-color: #007bff;
+            border-radius: 10px;
+            padding: 1px 5px;
+            margin-left: 2px;
+            vertical-align: middle;
+        }
+        /* 批量导入按钮样式（默认显示，可配置隐藏） */
+        .batch-import-btn {
+            display: inline-block;
+        }
+        .batch-import-file {
+            display: none;
+        }
+        /* 6. 返回顶部按钮样式 */
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 60px;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1001;
+            transition: all 0.2s;
+        }
+        .back-to-top:hover {
+            background: #0069d9;
+            transform: translateY(-2px);
+        }
+        .back-to-top.show {
+            display: block;
+        }
+        /* 细项名称显示样式 */
+        .small-item-name-display {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部操作栏 -->
+    <div class="header">
+        <div class="index-group">
+            <div class="index-box" id="indexBox">
+                <div class="index-label">TH指数</div>
+                <div class="index-value" id="indexValue">0.00</div>
+            </div>
+            <div class="index-box" id="testIndexBox">
+                <div class="index-label">测试</div>
+                <div class="index-value" id="testIndexValue">0.00</div>
+            </div>
+            <div class="color-tips">0-65绿 | 65-80黄 | 80-90橙 | 90+红</div>
+        </div>
+        <div>
+            <button class="btn btn-primary" id="toggleConfigBtn">表格配置</button>
+            <button class="btn btn-success" id="saveDataBtn">保存数据</button>
+            <button class="btn btn-secondary" id="exportJSONBtn">↖ 导出JSON</button>
+            <input type="file" id="importFile" accept=".json" style="display: none;">
+            <button class="btn btn-secondary" id="importJSONBtn">↓ 导入JSON</button>
+            <!-- 4. 批量导入按钮 - 可配置隐藏（默认显示，修改showBatchImportBtn变量即可控制） -->
+            <input type="file" id="batchImportDescFile" accept=".xlsx,.csv,.json" class="batch-import-file">
+            <button class="btn btn-secondary batch-import-btn" id="batchImportDescBtn">批量导入说明</button>
+        </div>
+    </div>
+
+    <!-- 配置面板 -->
+    <div id="configPanel" class="config-panel">
+        <div class="config-header">
+            <h3>表格配置</h3>
+            <div>
+                <button class="btn btn-success" id="saveConfigBtnTop">保存配置</button>
+                <button class="btn btn-danger" id="closeConfigBtn">关闭配置</button>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="addBigItemBtn">新增大项</button>
+        <div id="configContainer"></div>
+        <button class="btn btn-success" id="saveConfigBtn">保存配置</button>
+    </div>
+
+    <!-- 表格容器 -->
+    <div class="table-container">
+        <table id="scoreTable">
+            <thead>
+                <tr>
+                    <th>大项名称</th>
+                    <th>大项占比</th>
+                    <th>细项名称</th>
+                    <th>细项说明</th>
+                    <th>细项占比</th>
+                    <th>打分</th>
+                    <th>细项分</th>
+                    <th>大项测试分值</th>
+                    <th>计算分值</th>
+                    <th>说明</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 备注录入弹窗 -->
+    <div id="remarkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">录入备注</div>
+                <span class="modal-close" id="modalCloseBtn">&times;</span>
+            </div>
+            <!-- 2. 新增细项名称显示 -->
+            <div class="small-item-name-display" id="remarkModalSmallItemName">细项：未选择</div>
+            <div class="modal-body">
+                <input type="hidden" id="remarkItemId">
+                <input type="hidden" id="currentRemarkId"> <!-- 用于编辑备注 -->
+                <div class="form-group">
+                    <label class="form-label">日期</label>
+                    <input type="date" class="form-control" id="remarkDate" value="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">事件/备注内容</label>
+                    <textarea class="form-control" id="remarkContent"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancelBtn">取消</button>
+                <button class="btn btn-primary" id="modalSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 备注详情弹窗 -->
+    <div id="remarkDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">备注详情</div>
+                <span class="modal-close" id="detailModalCloseBtn">&times;</span>
+            </div>
+            <!-- 2. 新增细项名称显示 -->
+            <div class="small-item-name-display" id="detailModalSmallItemName">细项：未选择</div>
+            <div class="remark-detail" id="remarkDetailContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="detailModalCancelBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 6. 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTopBtn">↑ 返回顶部</button>
+
+    <script>
+        // 全局配置项
+        const appConfig = {
+            // 4. 批量导入按钮显示配置（true显示，false隐藏）
+            showBatchImportBtn: true
+        };
+
+        // 全局数据存储
+        let appData = {
+            version: "1.0",
+            bigItems: [
+                {
+                    id: "big_1",
+                    name: "基础指标",
+                    ratio: 50,
+                    smallItems: [
+                        {
+                            id: "small_1",
+                            name: "功能完整性",
+                            desc: "核心功能是否全部实现",
+                            ratio: 60,
+                            score: 50,
+                            remarks: []
+                        },
+                        {
+                            id: "small_2",
+                            name: "操作便捷性",
+                            desc: "用户操作是否简单易懂",
+                            ratio: 40,
+                            score: 50,
+                            remarks: []
+                        }
+                    ],
+                    totalScore: 0,
+                    testScore: 50,
+                    syncWithCalculated: true
+                },
+                {
+                    id: "big_2",
+                    name: "性能指标",
+                    ratio: 50,
+                    smallItems: [
+                        {
+                            id: "small_3",
+                            name: "响应速度",
+                            desc: "页面加载和操作响应时间",
+                            ratio: 70,
+                            score: 50,
+                            remarks: []
+                        },
+                        {
+                            id: "small_4",
+                            name: "稳定性",
+                            desc: "长时间运行是否稳定",
+                            ratio: 30,
+                            score: 50,
+                            remarks: []
+                        }
+                    ],
+                    totalScore: 0,
+                    testScore: 50,
+                    syncWithCalculated: true
+                }
+            ],
+            finalIndex: 0,
+            finalTestIndex: 0
+        };
+
+        // 当前选中的细项ID和名称
+        let currentSmallItemId = '';
+        let currentSmallItemName = '';
+        // 拖拽相关变量
+        let draggedElement = null;
+        let dragTargetBigId = '';
+        let dragOverIndex = -1;
+
+        // 初始化函数
+        function init() {
+            // 1. 设置默认日期
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('remarkDate').value = today;
+            
+            // 2. 加载本地数据
+            loadData();
+            
+            // 3. 渲染表格和计算得分
+            renderTable();
+            calculateAllScores();
+            
+            // 4. 绑定所有事件
+            bindEvents();
+            
+            // 5. 绑定批量导入说明内容事件
+            bindBatchImportEvents();
+            
+            // 4. 配置批量导入按钮显示/隐藏
+            setBatchImportBtnVisibility();
+            
+            // 6. 绑定返回顶部按钮事件
+            bindBackToTopEvent();
+        }
+
+        // 事件绑定函数
+        function bindEvents() {
+            // 顶部按钮事件
+            document.getElementById('toggleConfigBtn').addEventListener('click', toggleConfigPanel);
+            document.getElementById('saveDataBtn').addEventListener('click', saveData);
+            document.getElementById('exportJSONBtn').addEventListener('click', exportJSON);
+            document.getElementById('importJSONBtn').addEventListener('click', () => {
+                document.getElementById('importFile').click();
+            });
+            document.getElementById('importFile').addEventListener('change', importJSON);
+            
+            // 配置面板事件
+            document.getElementById('closeConfigBtn').addEventListener('click', toggleConfigPanel);
+            document.getElementById('addBigItemBtn').addEventListener('click', addBigItem);
+            document.getElementById('saveConfigBtn').addEventListener('click', saveConfig);
+            document.getElementById('saveConfigBtnTop').addEventListener('click', saveConfig);
+            
+            // 录入备注弹窗事件
+            document.getElementById('modalCloseBtn').addEventListener('click', () => closeModal('remarkModal'));
+            document.getElementById('modalCancelBtn').addEventListener('click', () => closeModal('remarkModal'));
+            document.getElementById('modalSaveBtn').addEventListener('click', saveRemark);
+            
+            // 备注详情弹窗事件
+            document.getElementById('detailModalCloseBtn').addEventListener('click', () => closeModal('remarkDetailModal'));
+            document.getElementById('detailModalCancelBtn').addEventListener('click', () => closeModal('remarkDetailModal'));
+            
+            // 绑定点击弹窗外部关闭事件
+            bindModalOutsideClick();
+            
+            // 绑定ESC键关闭弹窗
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' || e.keyCode === 27) {
+                    closeModal('remarkModal');
+                    closeModal('remarkDetailModal');
+                }
+            });
+        }
+
+        // 4. 设置批量导入按钮显示/隐藏
+        function setBatchImportBtnVisibility() {
+            const batchImportBtn = document.getElementById('batchImportDescBtn');
+            if (batchImportBtn) {
+                batchImportBtn.style.display = appConfig.showBatchImportBtn ? 'inline-block' : 'none';
+            }
+        }
+
+        // 6. 绑定返回顶部按钮事件
+        function bindBackToTopEvent() {
+            const backToTopBtn = document.getElementById('backToTopBtn');
+            
+            // 滚动显示/隐藏按钮
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            });
+            
+            // 点击返回顶部
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // 绑定批量导入说明内容事件
+        function bindBatchImportEvents() {
+            const batchImportBtn = document.getElementById('batchImportDescBtn');
+            const batchImportFile = document.getElementById('batchImportDescFile');
+            
+            if (batchImportBtn && batchImportFile) {
+                batchImportBtn.addEventListener('click', () => {
+                    batchImportFile.click();
+                });
+                
+                batchImportFile.addEventListener('change', handleBatchImportDesc);
+            }
+        }
+
+        // 处理批量导入说明内容
+        function handleBatchImportDesc(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    // 1. 解析导入的JSON文件
+                    const importData = JSON.parse(event.target.result);
+                    
+                    // 2. 验证数据格式（必须包含remarks数组，且每条备注有smallItemName/date/content）
+                    if (!importData || !Array.isArray(importData.remarks)) {
+                        throw new Error('数据格式错误：必须包含remarks数组');
+                    }
+                    
+                    let successCount = 0;
+                    let failCount = 0;
+                    const failReasons = [];
+                    
+                    // 3. 遍历导入的备注，匹配对应细项
+                    importData.remarks.forEach((remarkItem, index) => {
+                        // 验证单条备注字段
+                        if (!remarkItem.smallItemName || !remarkItem.date || !remarkItem.content) {
+                            failCount++;
+                            failReasons.push(`第${index+1}条：缺少必填字段（细项名称/日期/内容）`);
+                            return;
+                        }
+                        
+                        // 4. 根据细项名称匹配对应的细项ID
+                        let targetSmallItem = null;
+                        appData.bigItems.forEach(bigItem => {
+                            bigItem.smallItems.forEach(smallItem => {
+                                if (smallItem.name === remarkItem.smallItemName) {
+                                    targetSmallItem = smallItem;
+                                }
+                            });
+                        });
+                        
+                        // 5. 匹配成功则添加备注
+                        if (targetSmallItem) {
+                            // 初始化备注数组
+                            if (!targetSmallItem.remarks) {
+                                targetSmallItem.remarks = [];
+                            }
+                            
+                            // 添加导入的备注（生成唯一ID）
+                            targetSmallItem.remarks.push({
+                                id: generateId('remark'),
+                                date: remarkItem.date,
+                                content: remarkItem.content,
+                                source: 'batch_import' // 标记为批量导入
+                            });
+                            successCount++;
+                        } else {
+                            failCount++;
+                            failReasons.push(`第${index+1}条：未找到细项「${remarkItem.smallItemName}」`);
+                        }
+                    });
+                    
+                    // 6. 保存数据并刷新界面
+                    saveData();
+                    renderTable();
+                    
+                    // 7. 显示导入结果提示
+                    let toastMsg = `批量导入完成：成功${successCount}条，失败${failCount}条`;
+                    if (failCount > 0) {
+                        toastMsg += `\n失败原因：${failReasons.join('；')}`;
+                    }
+                    showToast(toastMsg);
+                    
+                } catch (e) {
+                    console.error('批量导入失败', e);
+                    showToast(`导入失败：${e.message}（仅支持JSON格式）`);
+                }
+            };
+            
+            // 读取文件内容
+            reader.readAsText(file);
+            
+            // 清空文件选择
+            e.target.value = '';
+        }
+
+        // 生成唯一ID
+        function generateId(prefix) {
+            return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        }
+
+        // 绑定点击弹窗外部关闭事件
+        function bindModalOutsideClick() {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModal(modal.id);
+                    }
+                });
+            });
+        }
+
+        // 根据数值设置背景颜色
+        function setIndexBackgroundColor(value, element, opacity = 0.4) {
+            if (!element) return;
+            
+            if (value >= 90) {
+                element.style.backgroundColor = `rgba(220, 53, 69, ${opacity})`;
+            } else if (value >= 80) {
+                element.style.backgroundColor = `rgba(253, 126, 20, ${opacity})`;
+            } else if (value >= 65) {
+                element.style.backgroundColor = `rgba(255, 193, 7, ${opacity})`;
+            } else {
+                element.style.backgroundColor = `rgba(40, 167, 69, ${opacity})`;
+            }
+        }
+
+        // 获取细项备注数量
+        function getSmallItemRemarkCount(smallId) {
+            let count = 0;
+            appData.bigItems.forEach(bigItem => {
+                bigItem.smallItems.forEach(smallItem => {
+                    if (smallItem.id === smallId) {
+                        count = smallItem.remarks ? smallItem.remarks.length : 0;
+                    }
+                });
+            });
+            return count;
+        }
+
+        // 获取细项名称
+        function getSmallItemName(smallId) {
+            let name = '未知细项';
+            appData.bigItems.forEach(bigItem => {
+                bigItem.smallItems.forEach(smallItem => {
+                    if (smallItem.id === smallId) {
+                        name = smallItem.name;
+                    }
+                });
+            });
+            return name;
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const tableBody = document.getElementById('tableBody');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            appData.bigItems.forEach(bigItem => {
+                if (!bigItem.smallItems || bigItem.smallItems.length === 0) return;
+
+                // 大项行（第一行）
+                const firstRow = document.createElement('tr');
+                const firstSmallItem = bigItem.smallItems[0];
+                const firstSmallScore = (firstSmallItem.score * firstSmallItem.ratio / 100).toFixed(2);
+                const bigTotalScore = bigItem.totalScore.toFixed(2);
+                // 获取备注数量
+                const firstRemarkCount = getSmallItemRemarkCount(firstSmallItem.id);
+                const firstRemarkCountHtml = firstRemarkCount > 0 ? `<span class="remark-count">${firstRemarkCount}</span>` : '';
+                
+                firstRow.innerHTML = `
+                    <td rowspan="${bigItem.smallItems.length}">${bigItem.name || '未命名大项'}</td>
+                    <td rowspan="${bigItem.smallItems.length}" class="ratio-value">${bigItem.ratio}%</td>
+                    <td>${firstSmallItem.name || '未命名细项'}</td>
+                    <td>${firstSmallItem.desc || '-'}</td>
+                    <td class="ratio-value">${firstSmallItem.ratio}%</td>
+                    <td>
+                        <input type="number" class="input-control score-bg-color" value="${firstSmallItem.score}" 
+                               min="0" max="100" data-big-id="${bigItem.id}" data-small-id="${firstSmallItem.id}" data-type="score" onclick="this.select()">
+                    </td>
+                    <td class="score-cell">${firstSmallScore}</td>
+                    <td rowspan="${bigItem.smallItems.length}">
+                        <input type="number" class="input-control score-bg-color" value="${bigItem.testScore}" 
+                               min="0" max="100" data-big-id="${bigItem.id}" data-type="testScore" onclick="this.select()" ${bigItem.syncWithCalculated ? 'disabled' : ''}>
+                        <div class="sync-checkbox-container">
+                            <input type="checkbox" class="sync-checkbox" data-big-id="${bigItem.id}" ${bigItem.syncWithCalculated ? 'checked' : ''}>
+                            <span>同步计算分值</span>
+                        </div>
+                    </td>
+                    <td rowspan="${bigItem.smallItems.length}" class="total-score-cell score-bg-color">${bigTotalScore}</td>
+                    <td>
+                        <div class="remark-btn-group">
+                            <button class="btn btn-primary remark-btn" data-small-id="${firstSmallItem.id}">录入</button>
+                            <button class="btn btn-secondary remark-btn" data-small-id="${firstSmallItem.id}">详情${firstRemarkCountHtml}</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(firstRow);
+
+                // 设置背景色
+                const firstScoreInput = firstRow.querySelector('td:nth-child(6) input');
+                const testScoreInput = firstRow.querySelector('td:nth-child(8) input');
+                const firstTotalScoreCell = firstRow.querySelector('td:nth-child(9)');
+                
+                setIndexBackgroundColor(firstSmallItem.score, firstScoreInput);
+                setIndexBackgroundColor(bigItem.testScore, testScoreInput);
+                setIndexBackgroundColor(parseFloat(bigTotalScore), firstTotalScoreCell);
+
+                // 剩余细项行
+                for (let i = 1; i < bigItem.smallItems.length; i++) {
+                    const smallItem = bigItem.smallItems[i];
+                    const smallScore = (smallItem.score * smallItem.ratio / 100).toFixed(2);
+                    // 获取备注数量
+                    const remarkCount = getSmallItemRemarkCount(smallItem.id);
+                    const remarkCountHtml = remarkCount > 0 ? `<span class="remark-count">${remarkCount}</span>` : '';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${smallItem.name || '未命名细项'}</td>
+                        <td>${smallItem.desc || '-'}</td>
+                        <td class="ratio-value">${smallItem.ratio}%</td>
+                        <td>
+                            <input type="number" class="input-control score-bg-color" value="${smallItem.score}" 
+                                   min="0" max="100" data-big-id="${bigItem.id}" data-small-id="${smallItem.id}" data-type="score" onclick="this.select()">
+                        </td>
+                        <td class="score-cell">${smallScore}</td>
+                        <td>
+                            <div class="remark-btn-group">
+                                <button class="btn btn-primary remark-btn" data-small-id="${smallItem.id}">录入</button>
+                                <button class="btn btn-secondary remark-btn" data-small-id="${smallItem.id}">详情${remarkCountHtml}</button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+
+                    // 设置背景色
+                    const scoreInput = row.querySelector('td:nth-child(4) input');
+                    setIndexBackgroundColor(smallItem.score, scoreInput);
+                }
+            });
+
+            // 绑定表格内事件
+            bindTableEvents();
+        }
+
+        // 绑定表格内动态元素事件
+        function bindTableEvents() {
+            // 输入框失焦事件
+            document.querySelectorAll('.input-control').forEach(input => {
+                input.addEventListener('blur', function() {
+                    const bigId = this.getAttribute('data-big-id');
+                    const smallId = this.getAttribute('data-small-id');
+                    const type = this.getAttribute('data-type');
+                    const value = this.value;
+                    
+                    if (type === 'score') {
+                        updateSmallScore(bigId, smallId, value, type);
+                    } else if (type === 'testScore' && !this.disabled) {
+                        updateBigTestScore(bigId, value);
+                    }
+                });
+
+                input.addEventListener('focus', function() {
+                    this.select();
+                });
+            });
+
+            // 同步复选框事件
+            document.querySelectorAll('.sync-checkbox').forEach(checkbox => {
+                const bigId = checkbox.getAttribute('data-big-id');
+                checkbox.addEventListener('change', function() {
+                    const isChecked = this.checked;
+                    const bigItem = appData.bigItems.find(item => item.id === bigId);
+                    if (bigItem) {
+                        bigItem.syncWithCalculated = isChecked;
+                        const testScoreInput = document.querySelector(`input[data-big-id="${bigId}"][data-type="testScore"]`);
+                        
+                        if (isChecked) {
+                            bigItem.testScore = bigItem.totalScore;
+                            testScoreInput.value = bigItem.totalScore.toFixed(2);
+                            testScoreInput.disabled = true;
+                        } else {
+                            testScoreInput.disabled = false;
+                        }
+                        
+                        setIndexBackgroundColor(parseFloat(testScoreInput.value), testScoreInput);
+                        calculateAllScores();
+                        saveData();
+                    }
+                });
+            });
+
+            // 备注按钮事件
+            document.querySelectorAll('.remark-btn').forEach(btn => {
+                const smallId = btn.getAttribute('data-small-id');
+                if (btn.textContent.includes('录入')) {
+                    btn.addEventListener('click', () => openRemarkModal(smallId));
+                } else if (btn.textContent.includes('详情')) {
+                    btn.addEventListener('click', () => openRemarkDetailModal(smallId));
+                }
+            });
+        }
+
+        // 打开备注录入弹窗
+        function openRemarkModal(smallId) {
+            currentSmallItemId = smallId;
+            currentSmallItemName = getSmallItemName(smallId);
+            
+            // 重置编辑状态
+            document.getElementById('currentRemarkId').value = '';
+            document.getElementById('remarkContent').value = '';
+            
+            // 2. 显示细项名称
+            document.getElementById('remarkModalSmallItemName').textContent = `细项：${currentSmallItemName}`;
+            
+            document.getElementById('remarkItemId').value = smallId;
+            document.getElementById('remarkModal').style.display = 'flex';
+        }
+
+        // 打开备注详情弹窗
+        function openRemarkDetailModal(smallId) {
+            currentSmallItemId = smallId;
+            currentSmallItemName = getSmallItemName(smallId);
+            
+            // 2. 显示细项名称
+            document.getElementById('detailModalSmallItemName').textContent = `细项：${currentSmallItemName}`;
+            
+            const detailContent = document.getElementById('remarkDetailContent');
+            let smallItem = null;
+            
+            // 查找对应的细项
+            appData.bigItems.forEach(bigItem => {
+                const found = bigItem.smallItems.find(item => item.id === smallId);
+                if (found) smallItem = found;
+            });
+            
+            if (!smallItem || !smallItem.remarks || smallItem.remarks.length === 0) {
+                detailContent.innerHTML = '<div class="no-remark">暂无备注信息</div>';
+                document.getElementById('remarkDetailModal').style.display = 'flex';
+                return;
+            }
+            
+            // 1. 按日期倒序排序备注（新的在前）
+            const sortedRemarks = [...smallItem.remarks].sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            // 渲染备注列表（3. 增加编辑按钮）
+            let html = '';
+            sortedRemarks.forEach(remark => {
+                html += `
+                    <div class="remark-item">
+                        <div class="remark-info">
+                            <div class="remark-date">${remark.date}</div>
+                            <div class="remark-content">${remark.content}</div>
+                        </div>
+                        <div>
+                            <button class="remark-edit-btn" data-remark-id="${remark.id}" data-small-id="${smallId}">编辑</button>
+                            <button class="remark-delete-btn" data-remark-id="${remark.id}" data-small-id="${smallId}">删除</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            detailContent.innerHTML = html;
+            document.getElementById('remarkDetailModal').style.display = 'flex';
+            
+            // 绑定删除按钮事件
+            document.querySelectorAll('.remark-delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const remarkId = this.getAttribute('data-remark-id');
+                    const smallId = this.getAttribute('data-small-id');
+                    deleteRemark(smallId, remarkId);
+                });
+            });
+            
+            // 3. 绑定编辑按钮事件
+            document.querySelectorAll('.remark-edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const remarkId = this.getAttribute('data-remark-id');
+                    const smallId = this.getAttribute('data-small-id');
+                    editRemark(smallId, remarkId);
+                });
+            });
+        }
+
+        // 3. 编辑备注
+        function editRemark(smallId, remarkId) {
+            // 查找对应的备注
+            let remark = null;
+            appData.bigItems.forEach(bigItem => {
+                bigItem.smallItems.forEach(smallItem => {
+                    if (smallItem.id === smallId) {
+                        remark = smallItem.remarks.find(r => r.id === remarkId);
+                    }
+                });
+            });
+            
+            if (!remark) return;
+            
+            // 关闭详情弹窗
+            closeModal('remarkDetailModal');
+            
+            // 打开录入弹窗并填充数据
+            openRemarkModal(smallId);
+            document.getElementById('currentRemarkId').value = remarkId;
+            document.getElementById('remarkDate').value = remark.date;
+            document.getElementById('remarkContent').value = remark.content;
+            document.querySelector('#remarkModal .modal-title').textContent = '编辑备注';
+        }
+
+        // 删除备注
+        function deleteRemark(smallId, remarkId) {
+            if (!confirm('确定要删除这条备注吗？')) return;
+            
+            appData.bigItems.forEach(bigItem => {
+                bigItem.smallItems.forEach(smallItem => {
+                    if (smallItem.id === smallId) {
+                        smallItem.remarks = smallItem.remarks.filter(remark => remark.id !== remarkId);
+                    }
+                });
+            });
+            
+            saveData();
+            openRemarkDetailModal(smallId); // 刷新详情
+            showToast('备注已删除');
+			renderTable(); // 刷新表格备注数量
+        }
+
+        // 保存备注（支持新增和编辑）
+        function saveRemark() {
+            const smallId = document.getElementById('remarkItemId').value;
+            const remarkId = document.getElementById('currentRemarkId').value;
+            const date = document.getElementById('remarkDate').value;
+            const content = document.getElementById('remarkContent').value.trim();
+            
+            if (!date) {
+                showToast('请选择日期');
+                return;
+            }
+            
+            if (!content) {
+                showToast('请输入备注内容');
+                return;
+            }
+            
+            let smallItem = null;
+            appData.bigItems.forEach(bigItem => {
+                const found = bigItem.smallItems.find(item => item.id === smallId);
+                if (found) smallItem = found;
+            });
+            
+            if (!smallItem) {
+                showToast('未找到对应的细项');
+                return;
+            }
+            
+            // 初始化备注数组
+            if (!smallItem.remarks) {
+                smallItem.remarks = [];
+            }
+            
+            if (remarkId) {
+                // 3. 编辑现有备注
+                const index = smallItem.remarks.findIndex(r => r.id === remarkId);
+                if (index !== -1) {
+                    smallItem.remarks[index] = {
+                        ...smallItem.remarks[index],
+                        date: date,
+                        content: content
+                    };
+                    showToast('备注编辑成功');
+                }
+            } else {
+                // 新增备注
+                smallItem.remarks.push({
+                    id: generateId('remark'),
+                    date: date,
+                    content: content,
+                    source: 'manual'
+                });
+                showToast('备注保存成功');
+            }
+            
+            saveData();
+            closeModal('remarkModal');
+            renderTable(); // 刷新表格备注数量
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                // 恢复弹窗标题
+                if (modalId === 'remarkModal') {
+                    document.querySelector('#remarkModal .modal-title').textContent = '录入备注';
+                }
+            }
+        }
+
+        // 显示提示框
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        // 计算所有得分和指数
+        function calculateAllScores() {
+            let finalIndex = 0;
+            let finalTestIndex = 0;
+
+            appData.bigItems.forEach(bigItem => {
+                let bigTotal = 0;
+                let hasZeroRatioFullScore = false;
+
+                bigItem.smallItems.forEach(smallItem => {
+                    if (smallItem.ratio === 0 && smallItem.score === 100) {
+                        hasZeroRatioFullScore = true;
+                    }
+                });
+
+                if (hasZeroRatioFullScore) {
+                    bigTotal = 100;
+                } else {
+                    bigItem.smallItems.forEach(smallItem => {
+                        const smallScore = smallItem.score * smallItem.ratio / 100;
+                        bigTotal += smallScore;
+                    });
+                }
+
+                bigItem.totalScore = bigTotal;
+
+                if (bigItem.syncWithCalculated) {
+                    bigItem.testScore = bigTotal;
+                    const testScoreInput = document.querySelector(`input[data-big-id="${bigItem.id}"][data-type="testScore"]`);
+                    if (testScoreInput) {
+                        testScoreInput.value = bigTotal.toFixed(2);
+                        setIndexBackgroundColor(bigTotal, testScoreInput);
+                    }
+                }
+
+                finalIndex += bigTotal * bigItem.ratio / 100;
+                finalTestIndex += bigItem.testScore * bigItem.ratio / 100;
+            });
+
+            appData.finalIndex = finalIndex;
+            appData.finalTestIndex = finalTestIndex;
+
+            const indexValueEl = document.getElementById('indexValue');
+            const testIndexValueEl = document.getElementById('testIndexValue');
+            if (indexValueEl) indexValueEl.textContent = finalIndex.toFixed(4);
+            if (testIndexValueEl) testIndexValueEl.textContent = finalTestIndex.toFixed(4);
+
+            setIndexBackgroundColor(finalIndex, document.getElementById('indexBox'), 1);
+            setIndexBackgroundColor(finalTestIndex, document.getElementById('testIndexBox'), 1);
+			
+			//lovem：看能否更新刷新页面
+			renderTable();
+        }
+
+        // 计算大项下细项占比总和
+        function calculateSmallRatioTotal(bigId) {
+            const bigItem = appData.bigItems.find(item => item.id === bigId);
+            if (!bigItem || !bigItem.smallItems) return 0;
+            
+            let total = 0;
+            bigItem.smallItems.forEach(smallItem => {
+                total += parseFloat(smallItem.ratio) || 0;
+            });
+            return total;
+        }
+
+        // 更新细项分数
+        function updateSmallScore(bigId, smallId, value, type) {
+            const num = parseFloat(value);
+            if (isNaN(num) || num < 0 || num > 100) {
+                showToast('请输入0-100之间的有效数字');
+                // 恢复原值
+                const bigItem = appData.bigItems.find(item => item.id === bigId);
+                const smallItem = bigItem.smallItems.find(item => item.id === smallId);
+                const input = document.querySelector(`input[data-big-id="${bigId}"][data-small-id="${smallId}"][data-type="${type}"]`);
+                input.value = smallItem.score;
+                return;
+            }
+            
+            const bigItem = appData.bigItems.find(item => item.id === bigId);
+            const smallItem = bigItem.smallItems.find(item => item.id === smallId);
+            
+            if (smallItem) {
+                smallItem.score = num;
+                // 更新细项分单元格
+                const smallScore = (num * smallItem.ratio / 100).toFixed(2);
+                const input = document.querySelector(`input[data-big-id="${bigId}"][data-small-id="${smallId}"][data-type="${type}"]`);
+                const smallScoreCell = input.parentElement.nextElementSibling;
+                if (smallScoreCell) smallScoreCell.textContent = smallScore;
+                
+                // 设置背景色
+                setIndexBackgroundColor(num, input);
+                
+                calculateAllScores();
+                saveData();
+            }
+        }
+
+        // 更新大项测试分数
+        function updateBigTestScore(bigId, value) {
+            const num = parseFloat(value);
+            if (isNaN(num) || num < 0 || num > 100) {
+                showToast('请输入0-100之间的有效数字');
+                // 恢复原值
+                const bigItem = appData.bigItems.find(item => item.id === bigId);
+                const input = document.querySelector(`input[data-big-id="${bigId}"][data-type="testScore"]`);
+                input.value = bigItem.testScore;
+                return;
+            }
+            
+            const bigItem = appData.bigItems.find(item => item.id === bigId);
+            if (bigItem) {
+                bigItem.testScore = num;
+                setIndexBackgroundColor(num, document.querySelector(`input[data-big-id="${bigId}"][data-type="testScore"]`));
+                calculateAllScores();
+                saveData();
+            }
+        }
+
+        // 保存数据到本地存储
+        function saveData() {
+            localStorage.setItem('thIndexData', JSON.stringify(appData));
+            showToast('数据已保存');
+        }
+
+        // 从本地存储加载数据
+        function loadData() {
+            const saved = localStorage.getItem('thIndexData');
+            if (saved) {
+                try {
+                    appData = JSON.parse(saved);
+                } catch (e) {
+                    console.error('加载数据失败', e);
+                }
+            }
+        }
+
+        // 导出JSON
+        function exportJSON() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `th_index_data_${new Date().getTime()}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('JSON导出成功');
+        }
+
+        // 导入JSON
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const importedData = JSON.parse(event.target.result);
+                    appData = importedData;
+                    saveData();
+                    renderTable();
+                    calculateAllScores();
+                    showToast('JSON导入成功');
+                } catch (e) {
+                    console.error('导入失败', e);
+                    showToast('导入失败：无效的JSON文件');
+                }
+            };
+            
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // 切换配置面板显示/隐藏
+        function toggleConfigPanel() {
+            const panel = document.getElementById('configPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+            // 渲染配置面板（如果需要）
+            if (panel.style.display === 'block') {
+                renderConfigPanel();
+            }
+        }
+
+        // 添加大项（简化版）
+        function addBigItem() {
+            const newBigItem = {
+                id: generateId('big'),
+                name: '新大项',
+                ratio: 0,
+                smallItems: [
+                    {
+                        id: generateId('small'),
+                        name: '新细项',
+                        desc: '',
+                        ratio: 100,
+                        score: 50,
+                        remarks: []
+                    }
+                ],
+                totalScore: 0,
+                testScore: 50,
+                syncWithCalculated: true
+            };
+            
+            appData.bigItems.push(newBigItem);
+            renderConfigPanel();
+            showToast('已添加新大项');
+        }
+
+        // 渲染配置面板（简化版）
+        function renderConfigPanel() {
+            const container = document.getElementById('configContainer');
+            container.innerHTML = '';
+            
+            appData.bigItems.forEach(bigItem => {
+                const bigItemDiv = document.createElement('div');
+                bigItemDiv.className = 'config-item';
+                
+                // 大项配置
+                bigItemDiv.innerHTML = `
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px; align-items: center;">
+                        <span class="drag-handle">☰</span>
+                        <input type="text" class="config-input" placeholder="大项名称" value="${bigItem.name}" data-big-id="${bigItem.id}" data-type="bigName">
+                        <input type="number" class="config-input" placeholder="大项占比(%)" value="${bigItem.ratio}" data-big-id="${bigItem.id}" data-type="bigRatio" min="0" max="100">
+                        <button class="btn btn-danger remark-btn" data-big-id="${bigItem.id}">删除大项</button>
+                    </div>
+                    <div class="small-items-container" data-big-id="${bigItem.id}">
+                        ${bigItem.smallItems.map((smallItem, index) => `
+                            <div class="config-row" draggable="true" data-small-id="${smallItem.id}" data-index="${index}">
+                                <span class="drag-handle">☰</span>
+                                <input type="text" class="config-input" placeholder="细项名称" value="${smallItem.name}" data-small-id="${smallItem.id}" data-type="smallName">
+                                <input type="text" class="config-input" placeholder="细项说明" value="${smallItem.desc}" data-small-id="${smallItem.id}" data-type="smallDesc">
+                                <input type="number" class="config-input" placeholder="细项占比(%)" value="${smallItem.ratio}" data-small-id="${smallItem.id}" data-type="smallRatio" min="0" max="100">
+                                <button class="btn btn-danger remark-btn" data-small-id="${smallItem.id}">删除细项</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn btn-primary remark-btn" style="margin-top: 5px;" data-big-id="${bigItem.id}">添加细项</button>
+                    <div class="small-ratio-total ${calculateSmallRatioTotal(bigItem.id) === 100 ? 'ratio-total-normal' : 'ratio-total-error'}" data-big-id="${bigItem.id}">
+                        细项占比总和：${calculateSmallRatioTotal(bigItem.id)}% ${calculateSmallRatioTotal(bigItem.id) === 100 ? '(正常)' : '(错误，应为100%)'}
+                    </div>
+                `;
+                
+                container.appendChild(bigItemDiv);
+            });
+            
+            // 绑定配置面板事件
+            bindConfigPanelEvents();
+            
+            // 2. 绑定细项拖拽排序事件
+            bindDragAndDropEvents();
+        }
+
+        // 2. 绑定细项拖拽排序事件
+        function bindDragAndDropEvents() {
+            // 获取所有可拖拽的细项行
+            const draggableRows = document.querySelectorAll('.config-row[draggable="true"]');
+            
+            draggableRows.forEach(row => {
+                // 开始拖拽
+                row.addEventListener('dragstart', function(e) {
+                    draggedElement = this;
+                    dragTargetBigId = this.closest('.small-items-container').getAttribute('data-big-id');
+                    this.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                
+                // 结束拖拽
+                row.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                    draggedElement = null;
+                    dragOverIndex = -1;
+                    // 移除所有高亮
+                    document.querySelectorAll('.config-row').forEach(r => {
+                        r.style.opacity = '';
+                        r.style.border = '';
+                    });
+                });
+                
+                // 拖拽经过
+                row.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    if (this !== draggedElement) {
+                        // 只允许在同一个大项内拖拽
+                        const currentBigId = this.closest('.small-items-container').getAttribute('data-big-id');
+                        if (currentBigId === dragTargetBigId) {
+                            dragOverIndex = parseInt(this.getAttribute('data-index'));
+                            // 高亮显示拖放位置
+                            document.querySelectorAll('.config-row').forEach(r => {
+                                r.style.opacity = '';
+                                r.style.border = '';
+                            });
+                            this.style.opacity = '0.8';
+                            this.style.border = '2px dashed #007bff';
+                        }
+                    }
+                });
+                
+                // 拖拽离开
+                row.addEventListener('dragleave', function() {
+                    if (this !== draggedElement) {
+                        this.style.opacity = '';
+                        this.style.border = '';
+                    }
+                });
+                
+                // 放置
+                row.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    if (draggedElement && this !== draggedElement) {
+                        const currentBigId = this.closest('.small-items-container').getAttribute('data-big-id');
+                        if (currentBigId === dragTargetBigId) {
+                            const fromIndex = parseInt(draggedElement.getAttribute('data-index'));
+                            const toIndex = parseInt(this.getAttribute('data-index'));
+                            
+                            // 更新数据中的排序
+                            const bigItem = appData.bigItems.find(item => item.id === currentBigId);
+                            if (bigItem) {
+                                // 移除原位置的细项
+                                const [movedItem] = bigItem.smallItems.splice(fromIndex, 1);
+                                // 插入到新位置
+                                bigItem.smallItems.splice(toIndex, 0, movedItem);
+                                
+                                // 重新渲染配置面板
+                                renderConfigPanel();
+                                showToast('细项排序已更新');
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // 绑定配置面板事件（简化版）
+        function bindConfigPanelEvents() {
+            // 配置输入框事件
+            document.querySelectorAll('.config-input').forEach(input => {
+                input.addEventListener('blur', function() {
+                    const bigId = this.getAttribute('data-big-id');
+                    const smallId = this.getAttribute('data-small-id');
+                    const type = this.getAttribute('data-type');
+                    const value = this.value;
+                    
+                    // 更新对应数据
+                    if (type === 'bigName') {
+                        const bigItem = appData.bigItems.find(item => item.id === bigId);
+                        if (bigItem) bigItem.name = value;
+                    } else if (type === 'bigRatio') {
+                        const bigItem = appData.bigItems.find(item => item.id === bigId);
+                        if (bigItem) bigItem.ratio = parseFloat(value) || 0;
+                    } else if (type === 'smallName') {
+                        appData.bigItems.forEach(bigItem => {
+                            const smallItem = bigItem.smallItems.find(item => item.id === smallId);
+                            if (smallItem) smallItem.name = value;
+                        });
+                    } else if (type === 'smallDesc') {
+                        appData.bigItems.forEach(bigItem => {
+                            const smallItem = bigItem.smallItems.find(item => item.id === smallId);
+                            if (smallItem) smallItem.desc = value;
+                        });
+                    } else if (type === 'smallRatio') {
+                        appData.bigItems.forEach(bigItem => {
+                            const smallItem = bigItem.smallItems.find(item => item.id === smallId);
+                            if (smallItem) {
+                                smallItem.ratio = parseFloat(value) || 0;
+                                // 更新细项占比总和显示
+                                const totalEl = document.querySelector(`.small-ratio-total[data-big-id="${bigItem.id}"]`);
+                                const total = calculateSmallRatioTotal(bigItem.id);
+                                totalEl.textContent = `细项占比总和：${total}% ${total === 100 ? '(正常)' : '(错误，应为100%)'}`;
+                                totalEl.className = `small-ratio-total ${total === 100 ? 'ratio-total-normal' : 'ratio-total-error'}`;
+                            }
+                        });
+                    }
+                });
+            });
+            
+            // 删除大项
+            document.querySelectorAll('button[data-big-id].btn-danger').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const bigId = this.getAttribute('data-big-id');
+                    if (confirm('确定要删除这个大项吗？')) {
+                        appData.bigItems = appData.bigItems.filter(item => item.id !== bigId);
+                        renderConfigPanel();
+                        showToast('大项已删除');
+                    }
+                });
+            });
+            
+            // 删除细项
+            document.querySelectorAll('button[data-small-id].btn-danger').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const smallId = this.getAttribute('data-small-id');
+                    if (confirm('确定要删除这个细项吗？')) {
+                        appData.bigItems.forEach(bigItem => {
+                            bigItem.smallItems = bigItem.smallItems.filter(item => item.id !== smallId);
+                        });
+                        renderConfigPanel();
+                        showToast('细项已删除');
+                    }
+                });
+            });
+            
+            // 添加细项
+            document.querySelectorAll('button[data-big-id].btn-primary').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const bigId = this.getAttribute('data-big-id');
+                    const bigItem = appData.bigItems.find(item => item.id === bigId);
+                    if (bigItem) {
+                        const newSmallItem = {
+                            id: generateId('small'),
+                            name: '新细项',
+                            desc: '',
+                            ratio: 0,
+                            score: 50,
+                            remarks: []
+                        };
+                        bigItem.smallItems.push(newSmallItem);
+                        renderConfigPanel();
+                        showToast('已添加新细项');
+                    }
+                });
+            });
+        }
+
+        // 保存配置
+        function saveConfig() {
+            saveData();
+            renderTable();
+            calculateAllScores();
+            toggleConfigPanel();
+            showToast('配置已保存');
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
